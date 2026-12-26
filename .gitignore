@@ -1,0 +1,13 @@
+node_modules/
+*.log
+*.jsonl
+*.bak
+.DS_Store
+._*
+coverage/
+dist/
+*.tgz
+*.db
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

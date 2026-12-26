@@ -1,0 +1,60 @@
+{
+  "name": "@lexkurion/skillcrate",
+  "version": "0.1.0",
+  "description": "Open cross-agent skill pack (SKILL.md for Claude Code, Codex, Cursor & Antigravity) with a zero-dependency installer & validator CLI.",
+  "type": "module",
+  "license": "MIT",
+  "author": "LexKurion <contact@lexkurion.co>",
+  "homepage": "https://lexkurion.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LexKurion/skillcrate.git"
+  },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/lexkurion"
+  },
+  "bin": {
+    "skillcrate": "dist/bin/skillcrate.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "skills"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/bin/skillcrate.js",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "start": "node bin/skillcrate.ts"
+  },
+  "keywords": [
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "cursor",
+    "antigravity",
+    "mcp",
+    "security",
+    "cli",
+    "zero-dependency",
+    "typescript",
+    "lexkurion"
+  ],
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
