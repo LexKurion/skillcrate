@@ -1,5 +1,6 @@
-name: "SkillCrate Validator"
+name: "SkillCrate Agent Skill Validator"
 description: "Validate SKILL.md YAML frontmatter and check agent skills for leaked secrets or machine-specific paths."
+author: "LexKurion"
 branding:
   icon: "package"
   color: "yellow"
@@ -13,6 +14,9 @@ inputs:
 runs:
   using: "composite"
   steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "24"
     - name: Run skillcrate verify
       shell: bash
       env:

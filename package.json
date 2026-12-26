@@ -1,6 +1,6 @@
 {
   "name": "@lexkurion/skillcrate",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Open cross-agent skill pack (SKILL.md for Claude Code, Codex, Cursor & Antigravity) with a zero-dependency installer & validator CLI.",
   "type": "module",
   "license": "MIT",
