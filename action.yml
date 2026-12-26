@@ -1,0 +1,22 @@
+name: "SkillCrate Validator"
+description: "Validate SKILL.md YAML frontmatter and check agent skills for leaked secrets or machine-specific paths."
+branding:
+  icon: "package"
+  color: "yellow"
+
+inputs:
+  dir:
+    description: "Directory containing skill folders with SKILL.md"
+    required: false
+    default: "skills"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run skillcrate verify
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_DIR: ${{ inputs.dir }}
+      run: |
+        node "$ACTION_PATH/bin/skillcrate.ts" verify "$INPUT_DIR"
