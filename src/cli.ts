@@ -1,6 +1,8 @@
 import { homedir } from "node:os";
 import { installSkills, listSkills, resolveTargetDir, verifySkills, type AgentTarget } from "./index.ts";
 
+const BOOLEAN_FLAGS = new Set(["json", "help", "h", "all", "dry-run", "force"]);
+
 function parseArgs(args: string[]) {
   const positional: string[] = [];
   const flags = new Map<string, string | true>();
@@ -9,7 +11,7 @@ function parseArgs(args: string[]) {
     if (!a.startsWith("--")) { positional.push(a); continue; }
     const eq = a.indexOf("=");
     if (eq > 2) flags.set(a.slice(2, eq), a.slice(eq + 1));
-    else if (args[i + 1] && !args[i + 1]!.startsWith("--")) flags.set(a.slice(2), args[++i]!);
+    else if (!BOOLEAN_FLAGS.has(a.slice(2)) && args[i + 1] && !args[i + 1]!.startsWith("--")) flags.set(a.slice(2), args[++i]!);
     else flags.set(a.slice(2), true);
   }
   return { positional, flags };
@@ -23,7 +25,7 @@ export async function main(args = process.argv.slice(2)): Promise<void> {
       "Usage:\n" +
       "  skillcrate list [--json]\n" +
       "  skillcrate verify [dir]\n" +
-      "  skillcrate install <name...|--all> --target claude|codex|cursor|antigravity|custom [--dir path] [--dry-run]\n"
+      "  skillcrate install <name...|--all> --target claude|codex|cursor|antigravity|custom [--dir path] [--dry-run] [--force]\n"
     );
     return;
   }
@@ -52,8 +54,12 @@ export async function main(args = process.argv.slice(2)): Promise<void> {
       names,
       targetDir: resolveTargetDir(target, homedir(), customDir),
       dryRun: flags.has("dry-run"),
+      force: flags.has("force"),
     });
-    for (const r of results) process.stdout.write(`${r.installed ? "Installed" : "Dry-run"} ${r.name} -> ${r.dest}\n`);
+    for (const r of results) {
+      if (r.skipped) process.stdout.write(`Skipped ${r.name} -> ${r.dest} (exists and differs; use --force to overwrite)\n`);
+      else process.stdout.write(`${r.installed ? "Installed" : "Dry-run"} ${r.name} -> ${r.dest}\n`);
+    }
     return;
   }
   throw new Error(`Unknown command: ${cmd}`);
