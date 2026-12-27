@@ -88,27 +88,40 @@ export function resolveTargetDir(target: AgentTarget, homeDir: string, customDir
   }
 }
 
+function differs(srcFolder: string, dest: string): boolean {
+  if (!existsSync(dest)) return false;
+  if (!statSync(dest).isDirectory()) return true;
+  return (readdirSync(srcFolder, { recursive: true }) as string[]).some(file => {
+    const from = join(srcFolder, file);
+    if (!statSync(from).isFile()) return false;
+    const to = join(dest, file);
+    return !existsSync(to) || !statSync(to).isFile() || !readFileSync(from).equals(readFileSync(to));
+  });
+}
+
 export function installSkills(options: {
   names: string[] | "all";
   targetDir: string;
   skillsDir?: string;
   dryRun?: boolean;
-}): Array<{ name: string; dest: string; installed: boolean }> {
+  force?: boolean;
+}): Array<{ name: string; dest: string; installed: boolean; skipped: boolean }> {
   const all = listSkills(options.skillsDir);
   const selected = options.names === "all"
     ? all
     : all.filter(s => options.names.includes(s.name));
   if (!selected.length) throw new Error("No matching skills found.");
 
-  const results: Array<{ name: string; dest: string; installed: boolean }> = [];
+  const results: Array<{ name: string; dest: string; installed: boolean; skipped: boolean }> = [];
   for (const s of selected) {
     const srcFolder = dirname(s.path);
     const dest = join(options.targetDir, s.name);
-    if (!options.dryRun) {
+    const skipped = !options.force && differs(srcFolder, dest);
+    if (!options.dryRun && !skipped) {
       mkdirSync(options.targetDir, { recursive: true });
       cpSync(srcFolder, dest, { recursive: true, force: true });
     }
-    results.push({ name: s.name, dest, installed: !options.dryRun });
+    results.push({ name: s.name, dest, installed: !options.dryRun && !skipped, skipped });
   }
   return results;
 }

@@ -45,6 +45,8 @@ node dist/bin/skillcrate.js list
 node dist/bin/skillcrate.js verify
 node dist/bin/skillcrate.js install --all --target claude --dry-run
 node dist/bin/skillcrate.js install --all --target antigravity
+# A skill you have edited is skipped; --force overwrites it
+node dist/bin/skillcrate.js install --all --target claude --force
 ```
 
 ---
